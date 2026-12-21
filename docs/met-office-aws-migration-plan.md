@@ -1,6 +1,6 @@
 # Migration Plan: Met Office UK Marine Observations (AWS Open Data)
 
-> Status: Draft plan  
+> Status: Decisions finalized (ready to implement)  
 > Date: 21 December 2026  
 > Reference: [met-office-marine-data-migration.md](./met-office-marine-data-migration.md) (Option 2)
 
@@ -48,7 +48,7 @@ HttpRoutes (creates one shared MetOfficeMarineClient with ApacheClient)
   - Performs standard S3 `ListObjectsV2` XML requests over HTTPS.
   - Parses S3 listing XML with the existing `XmlMapper` (`jackson-dataformat-xml`).
   - Downloads pipe-delimited (`|`) CSV files for buoy stations and maps them to `WaveLocation`.
-- **Optional short-lived cache (recommended):** Because the bucket updates **hourly** (at `:15` past the hour), wrap or hold an in-memory cache keyed by the latest hourly prefix (e.g. TTL 10–15 minutes or prefix match) so `GET /` and `GET /data` don't fetch ~10+ CSVs from S3 on every page load.
+- **In-memory cache keyed by latest hourly prefix (confirmed):** Because ~55 station CSVs are fetched per refresh and the bucket updates **hourly** (at `:15` past the hour), hold an in-memory cache that re-checks the latest S3 prefix after a ~15-minute TTL, fetches all station CSVs **concurrently** when the prefix advances, and retains the last good result if S3 returns an error.
 - **No `MetOfficePort` inheritance:** Change `StorageAdapter` to take `MarineObservationsPort` via constructor composition instead of extending `abstract class MetOfficePort()`.
 
 ---
@@ -63,16 +63,19 @@ HttpRoutes (creates one shared MetOfficeMarineClient with ApacheClient)
 2. Select the lexicographically largest `<CommonPrefixes><Prefix>` value (format: `<publishTimestamp>_<windowStart>_<windowEnd>/`, e.g. `202612210915_202612210800_202612210859/`).
    - This avoids midnight edge cases between `00:00` and `00:15 UTC` and handles delayed publishes gracefully.
 
-### 4.2 Listing buoy CSV files
+### 4.2 Listing and fetching station CSV files
 
 1. `GET {baseUrl}?list-type=2&prefix={latestPrefix}&max-keys=1000` (paginate if truncated).
 2. Extract `<Contents><Key>` entries ending in `.csv`.
-3. Filter to wave buoys (`key.contains("_buoy_")`) — or, if you also want light vessels / ships that happen to report wave height, parse all CSVs and drop entries where both wave height columns are blank. Starting with `*_buoy_*.csv` keeps latency low (~10 files per hour instead of ~56).
+3. Fetch **all** station CSVs (~55 files) concurrently on prefix refresh, parse them, and **drop stations where both wave height columns are blank**.
+   - *Verified live check (`202612211015_202612210900_202612210959/`):* 8 of 10 `*_buoy_*.csv` files reported wave height (`L4 Buoy` and `PAP Buoy` were blank); 0 of 45 non-buoy files reported wave height. Scanning all files keeps the app ready if light vessels or other stations begin reporting wave data later.
 
 ### 4.3 Parsing each pipe-delimited CSV
 
 - Header-based column lookup (map header name → column index) so reordering or newly added columns in the Met Office feed won't break parsing.
-- Watch for empty values (many columns are blank for a given station/hour) and `*_qc` JSON columns (containing `{}` / `[]`, no pipes expected, though avoid splitting inside quotes if present).
+- Watch for empty values (many columns are blank for a given station/hour) and `*_qc` JSON columns (containing `{}` / `[]`, avoid splitting inside quotes if present).
+- **QC policy (confirmed):** Accept both **`Good`** and **`Suspect`** records (per the official Met Office PDF documentation, `'Suspect'` values are routinely used operationally in real time, and `'Erroneous'` values are already excluded from the dataset).
+- **History scope (confirmed):** Latest published hour only (1 reading per station in `waveDataReadings`).
 - Extract `id` as the trailing UUID in the filename (e.g. `e1_buoy_1e43b34b-0973-4371-9048-a46d256ab267.csv` → `1e43b34b-0973-4371-9048-a46d256ab267`).
 - Field mapping:
 
@@ -80,27 +83,33 @@ HttpRoutes (creates one shared MetOfficeMarineClient with ApacheClient)
 |---|---|---|
 | `id` | Filename UUID | Regex `([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.csv$` (fallback to filename stem) |
 | `name` | `name` | e.g. `E1 Buoy` |
-| `geoLocation.lat` | `latitude` | `toDoubleOrNull() ?: continue` |
-| `geoLocation.lon` | `longitude` | `toDoubleOrNull() ?: continue` |
+| `geoLocation.lat` | `latitude` | `toDoubleOrNull() ?: return null` |
+| `geoLocation.lon` | `longitude` | `toDoubleOrNull() ?: return null` |
 | `date` | `timestep` | `Instant.parse(value).atZone(ZoneOffset.UTC).toLocalDate()` |
-| `waveHeight` | `significant_wave_height_hm_0` (fallback `significant_wave_height_h_third`) | `toFloatOrNull() ?: 0.0F` |
-| `windSpeed` | `wind_speed_marine` | **Verify units** (m/s vs knots) before finalizing conversion to `Int` km/h |
-| `windDirection` | `wind_direction_marine` | Numeric degrees (`0–360`) — convert to 16-point compass string (e.g. `257.4` → `"WSW"`) to match existing UI display & tests |
+| `waveHeight` | `significant_wave_height_hm_0` (fallback `significant_wave_height_h_third`) | Drop station if both are blank/non-numeric |
+| `windSpeed` | `wind_speed_marine` | Convert as **m/s → km/h** (`× 3.6`, rounded to `Int`). *(The official PDF omits units; live values e.g. K2 Buoy `14.63` with `4.8m` waves match m/s. Double-check against the Met Office Coast & Sea page before merge.)* |
+| `windDirection` | `wind_direction_marine` | Numeric degrees (`0–360`) → **16-point compass string** (e.g. `257.4` → `"WSW"`) |
 
-- **Error handling:** Log and skip individual station CSV failures (matching the current per-site `try/catch` behavior) while returning the remaining valid buoys. Replace `println(...)` with SLF4J logger calls.
-- **Map output formatting:** `DataTransformFunctions.kt` renders `"${location.name}  ${waveHeight}m ${windSpeed}km $windDirection"`. Converting wind direction degrees to compass labels preserves the existing format and `WaveDataAdapterTest` expectations without UI changes.
+- **Error handling:** Log and skip individual station CSV failures (matching the current per-site `try/catch` behavior) while returning the remaining valid stations. Replace `println(...)` with SLF4J logger calls.
+- **Map output formatting:** `DataTransformFunctions.kt` renders `"${location.name}  ${waveHeight}m ${windSpeed}km $windDirection"`. Converting wind direction degrees to compass labels and keeping `km/h` preserves the existing format and `WaveDataAdapterTest` expectations without UI changes.
 
 ---
 
-## 5. Open Decisions to Confirm Before Coding
+## 5. Finalized Decisions
 
-1. **Wind speed unit:** Confirm in the official Met Office parameter docs (linked from [Third Party Data Channels](https://www.metoffice.gov.uk/services/data/external-data-channels)) whether `wind_speed_marine` is in **knots** (`× 1.852`) or **m/s** (`× 3.6`).
-2. **Wave height parameter:** Prefer `significant_wave_height_hm_0` (spectral) with fallback to `significant_wave_height_h_third`, or vice versa.
-3. **Wind direction display:** Keep 16-point compass strings (e.g. `WSW`, matches existing UI/tests) or display numeric degrees (e.g. `257°`).
-4. **Station scope:** Moored buoys only (`*_buoy_*.csv`, ~10 stations) vs. all station CSVs with non-empty wave heights.
-5. **Caching & HTTP timeouts:** Confirm acceptable staleness (e.g. cache per hourly prefix / 15-minute TTL) and HTTP request timeout values.
-6. **Multi-day readings:** Current hourly files give the latest hour's row; confirm whether showing the single latest reading per buoy is sufficient or if we should optionally read multiple hourly prefixes for a history chart (adds latency unless cached).
-7. **Attribution:** Remember the dataset licence is **CC BY-SA 4.0** — add attribution text ("Contains British Crown copyright data, the Met Office, licensed under CC BY-SA 4.0") in the UI footer/README.
+All design decisions were resolved on 21 December 2026:
+
+| Decision | Choice |
+|---|---|
+| **Station scope** | Fetch all ~55 station CSVs; keep stations with non-empty wave height (currently ~8 buoys) |
+| **Observation history** | Latest published hour only (1 reading per station) |
+| **Caching & concurrency** | In-memory cache keyed by latest hourly S3 prefix (~15 min TTL), concurrent CSV fetches on refresh, retain last good result on error |
+| **QC filtering** | Accept both `Good` and `Suspect` (`Erroneous` already excluded by Met Office) |
+| **Wave height column** | `significant_wave_height_hm_0`, falling back to `significant_wave_height_h_third` |
+| **Wind direction display** | 16-point compass strings (e.g. `257.4` → `"WSW"`) |
+| **Wind speed units** | Keep `km/h`; convert `wind_speed_marine` as m/s (`× 3.6`) — verify against Met Office Coast & Sea page before merge |
+| **Legacy cleanup** | Full cleanup in the same change (remove legacy DataPoint classes/URLs/`MET_OFFICE_API_KEY` env refs); keep the GCP Secret Manager secret untouched until after deploy |
+| **Attribution** | Add CC BY-SA 4.0 attribution ("Contains British Crown copyright data, the Met Office, licensed under CC BY-SA 4.0") in the UI footer and README |
 
 ---
 
@@ -113,10 +122,10 @@ HttpRoutes (creates one shared MetOfficeMarineClient with ApacheClient)
 3. Create `MarineObservationCsvParser.kt` (pure Kotlin, zero I/O) under `wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/`:
    - `parseHourlyPrefixes(xml: String): List<String>` (plus `nextContinuationToken` helper)
    - `parseStationKeys(xml: String): List<String>`
-   - `parseBuoyCsv(key: String, csv: String): WaveLocation?`
+   - `parseBuoyCsv(key: String, csv: String): WaveLocation?` (returns `null` when both wave height columns are blank)
    - `degreesToCompass(degrees: Double): String`
    - `extractStationId(key: String): String`
-4. Create `MetOfficeMarineClient.kt` under `wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/` implementing `MarineObservationsPort` using injected `HttpHandler`, `baseUrl`, and optional prefix-based in-memory cache.
+4. Create `MetOfficeMarineClient.kt` under `wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/` implementing `MarineObservationsPort` using injected `HttpHandler`, `baseUrl`, concurrent CSV fetching (bounded executor/thread pool), and an in-memory cache keyed by latest hourly prefix (~15-minute TTL, retaining last good result on error).
 
 ### Phase 2 — Offline unit & contract tests
 
@@ -128,12 +137,13 @@ HttpRoutes (creates one shared MetOfficeMarineClient with ApacheClient)
 2. Add `FakeMetOfficeS3Handler.kt` under `wave-app/src/test/kotlin/com/dhorby/wavemapper/external/metoffice/` (following `FakeGoogleMapsHandler.kt`).
 3. Add `MarineObservationCsvParserTest.kt` and `MetOfficeMarineClientTest.kt` covering:
    - Latest prefix selection and pagination (`IsTruncated = true`)
-   - Buoy filtering (skips ship/light-vessel AWS files)
+   - Dropping stations with blank wave height (including ship/light-vessel AWS files and buoys missing wave sensors)
    - UUID extraction from filename
-   - Wave height fallback, wind speed conversion, degrees → compass conversion
+   - Wave height fallback (`hm_0` → `h_third`), wind speed conversion (m/s → km/h), degrees → 16-point compass conversion
+   - Accepting both `Good` and `Suspect` QC records
    - Blank/malformed numeric fields
-   - Partial failure tolerance (one buoy returns 404/500, others still returned)
-   - Cache hit on repeated calls within the same hour/TTL
+   - Partial failure tolerance (one station returns 404/500, others still returned)
+   - Prefix-keyed cache hit within TTL and stale-cache fallback on S3 errors
 
 ### Phase 3 — Wire up and consolidate call sites
 
@@ -191,7 +201,7 @@ HttpRoutes (creates one shared MetOfficeMarineClient with ApacheClient)
 | Risk | Mitigation |
 |---|---|
 | Bucket schema or column names change | Parse by CSV header name; log missing expected columns cleanly instead of crashing |
-| Slow page loads fetching ~10 CSVs per request | In-memory cache keyed by latest hourly prefix (plus reasonable HTTP connect/read timeouts on `ApacheClient`) |
+| Slow page loads fetching ~55 CSVs per request | In-memory cache keyed by latest hourly prefix (~15 min TTL), bounded concurrent HTTP fetches on refresh, and reasonable connect/read timeouts on `ApacheClient` |
 | S3 prefix listing exceeds 1,000 entries | Handle `IsTruncated` / `NextContinuationToken` in `ListObjectsV2` parser |
 | Buoy IDs change from numeric to UUIDs | Confirm nothing in Datastore persists numeric buoy IDs (currently only `PIECE_LOCATION` entities are stored in Datastore) |
 | Transient AWS/network outage | Catch per-buoy and listing errors, log via SLF4J, and return last cached list if available rather than failing `GET /` |
