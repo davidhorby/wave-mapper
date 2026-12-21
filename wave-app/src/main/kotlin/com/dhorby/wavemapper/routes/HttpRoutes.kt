@@ -8,12 +8,12 @@ import com.dhorby.wavemapper.endpoints.http.properties
 import com.dhorby.wavemapper.endpoints.http.waveData
 import com.dhorby.wavemapper.endpoints.http.waveMap
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
-import com.dhorby.wavemapper.external.metoffice.MetOfficeClient
+import com.dhorby.wavemapper.external.metoffice.MetOfficeMarineClient
 import com.dhorby.wavemapper.handlers.WaveHandlers
 import com.dhorby.wavemapper.handlers.withEvents
+import com.dhorby.wavemapper.port.MarineObservationsPort
 import com.dhorby.wavemapper.port.WaveDataPort
 import com.dhorby.wavemapper.storage.DataStoreClient
-import com.dhorby.wavemapper.wavemapper.WaveServiceFunctions
 import org.http4k.client.ApacheClient
 import org.http4k.contract.contract
 import org.http4k.contract.meta
@@ -39,19 +39,18 @@ object HttpRoutes {
     operator fun invoke(
         dataStoreClient: DataStoreClient,
         events: (Event) -> Unit,
+        apacheHandler: HttpHandler = ApacheClient(),
+        marineObservationsPort: MarineObservationsPort = MetOfficeMarineClient(apacheHandler),
     ): HttpHandler {
-        val apacheHandler: HttpHandler = ApacheClient()
-        val siteListFunction = WaveServiceFunctions.siteListFunction
-        val dataForSiteFunction = WaveServiceFunctions.dataForSiteFunction
-        val storageAdapter = StorageAdapter(dataStoreClient)
-        val waveDataAdapter: WaveDataPort = WaveDataAdapter(siteListFunction, dataForSiteFunction)
+        val storageAdapter = StorageAdapter(dataStoreClient, marineObservationsPort)
+        val waveDataAdapter: WaveDataPort = WaveDataAdapter(marineObservationsPort)
         val waveHandlers =
             WaveHandlers(
                 wavePort =
                     WaveAdapter(
                         storageAdapter = storageAdapter,
                         googleMapsClientApi = GoogleMapsClientApi(apacheHandler),
-                        metOfficeClient = MetOfficeClient(),
+                        marineObservationsPort = marineObservationsPort,
                     ),
             )
 

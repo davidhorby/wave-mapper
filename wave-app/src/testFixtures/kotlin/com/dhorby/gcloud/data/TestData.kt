@@ -3,7 +3,6 @@ package com.dhorby.gcloud.data
 import com.dhorby.wavemapper.model.GeoLocation
 import com.dhorby.wavemapper.model.PieceLocation
 import com.dhorby.wavemapper.model.PieceType
-import com.dhorby.wavemapper.model.Site
 import com.dhorby.wavemapper.model.WaveDataReading
 import com.dhorby.wavemapper.model.WaveLocation
 import java.time.LocalDate
@@ -14,16 +13,6 @@ object TestData {
 
     val sharkId = "Monty"
     val sharkSite = "Eastern Atlantic"
-
-    val testSiteLocation =
-        Site(
-            id = siteId,
-            name = siteName,
-            geoLocation = GeoLocation(lat = 12.34, lon = 45.45),
-            obsSource = "FM-13 SHIP",
-            obsRegion = "West Coast",
-            obsLocationType = "Buoy",
-        )
 
     val testSharkLocation =
         PieceLocation(

@@ -4,12 +4,12 @@ import com.dhorby.wavemapper.components.WavePage
 import com.dhorby.wavemapper.config.Settings
 import com.dhorby.wavemapper.datautils.toGoogleMapFormat
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
-import com.dhorby.wavemapper.external.metoffice.MetOfficeClient
 import com.dhorby.wavemapper.handlers.WaveHandlers
 import com.dhorby.wavemapper.model.GeoLocation
 import com.dhorby.wavemapper.model.Location
 import com.dhorby.wavemapper.model.PieceLocation
 import com.dhorby.wavemapper.model.PieceType
+import com.dhorby.wavemapper.port.MarineObservationsPort
 import com.dhorby.wavemapper.port.StoragePort
 import com.dhorby.wavemapper.port.WavePort
 import com.dhorby.wavemapper.storage.EntityKind.PIECE_LOCATION
@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory
 class WaveAdapter(
     val storageAdapter: StoragePort,
     val googleMapsClientApi: GoogleMapsClientApi,
-    val metOfficeClient: MetOfficeClient,
+    val marineObservationsPort: MarineObservationsPort,
 ) : WavePort {
     val log: Logger = LoggerFactory.getLogger(WaveHandlers::class.java)
 
@@ -64,7 +64,7 @@ class WaveAdapter(
         return viewModel
     }
 
-    override fun getWaveData(): MutableList<Location> = metOfficeClient.getSiteList()
+    override fun getWaveData(): MutableList<Location> = marineObservationsPort.getWaveLocations().toMutableList()
 
     override fun getLocationData(
         lat: Float,

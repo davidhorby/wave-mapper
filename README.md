@@ -1,12 +1,10 @@
 ![image](https://github.com/davidhorby/wave-mapper/assets/16700900/39f9e5b9-ea97-49dc-b266-2585339676c5)
 
-Data Point Site List
+## Marine Observation Data Source
 
-http://datapoint.metoffice.gov.uk/public/data/val/wxmarineobs/all/xml/sitelist?res=3hourly&key=<metofficekey>
+Wave and wind observations come from [Met Office UK Marine Observations on AWS Open Data](https://registry.opendata.aws/met-office-uk-marine-observations) (`https://met-office-marine-observations-data.s3.eu-west-2.amazonaws.com/`). No API key or AWS account is required.
 
-Wave URL
-
-http://datapoint.metoffice.gov.uk/public/data/val/wxmarineobs/all/xml/162304?res=3hourly&key=<metofficekey>
+> Contains British Crown copyright data, the Met Office, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Prerequisites
 
@@ -39,7 +37,7 @@ gcloud config get-value project
 ```
 # Set the project
 ```bash
-gcloud config set project analytics-springernature
+gcloud config set project ten-percent-time-481709
 ```
 # Set the region
 ```bash
@@ -68,11 +66,11 @@ gcloud beta emulators datastore env-init
 ```
 will result in 
 
-export DATASTORE_DATASET=analytics-springernature
+export DATASTORE_DATASET=ten-percent-time-481709
 export DATASTORE_EMULATOR_HOST=localhost:8081
 export DATASTORE_EMULATOR_HOST_PATH=localhost:8081/datastore
 export DATASTORE_HOST=http://localhost:8081
-export DATASTORE_PROJECT_ID=analytics-springernature
+export DATASTORE_PROJECT_ID=ten-percent-time-481709
 
 
 [//]: # ($&#40;gcloud beta emulators datastore env-init&#41;)

@@ -1,6 +1,6 @@
 # Migration Plan: Met Office UK Marine Observations (AWS Open Data)
 
-> Status: Decisions finalized (ready to implement)  
+> Status: Implemented (verify live wind_speed_marine units & deploy before deleting GCP secret)  
 > Date: 21 December 2026  
 > Reference: [met-office-marine-data-migration.md](./met-office-marine-data-migration.md) (Option 2)
 
@@ -76,12 +76,12 @@ HttpRoutes (creates one shared MetOfficeMarineClient with ApacheClient)
 - Watch for empty values (many columns are blank for a given station/hour) and `*_qc` JSON columns (containing `{}` / `[]`, avoid splitting inside quotes if present).
 - **QC policy (confirmed):** Accept both **`Good`** and **`Suspect`** records (per the official Met Office PDF documentation, `'Suspect'` values are routinely used operationally in real time, and `'Erroneous'` values are already excluded from the dataset).
 - **History scope (confirmed):** Latest published hour only (1 reading per station in `waveDataReadings`).
-- Extract `id` as the trailing UUID in the filename (e.g. `e1_buoy_1e43b34b-0973-4371-9048-a46d256ab267.csv` → `1e43b34b-0973-4371-9048-a46d256ab267`).
+- Extract a **stable station `id`** by stripping the trailing `_<uuid>.csv` from the filename (e.g. `e1_buoy_329816df-e7f6-4b69-a00f-482aec9ec4d6.csv` → `e1_buoy`). *(Verified across consecutive hourly prefixes: the UUID changes every hour, so it is an export/object ID rather than a stable station ID.)*
 - Field mapping:
 
 | `WaveLocation` / `WaveDataReading` | CSV Column | Parsing Notes |
 |---|---|---|
-| `id` | Filename UUID | Regex `([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.csv$` (fallback to filename stem) |
+| `id` | Filename stem (UUID stripped) | Strip trailing `_[0-9a-f]{8}-...\.csv$` (e.g. `e1_buoy`) — UUID changes hourly |
 | `name` | `name` | e.g. `E1 Buoy` |
 | `geoLocation.lat` | `latitude` | `toDoubleOrNull() ?: return null` |
 | `geoLocation.lon` | `longitude` | `toDoubleOrNull() ?: return null` |

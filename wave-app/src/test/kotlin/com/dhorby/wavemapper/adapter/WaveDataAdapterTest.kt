@@ -14,20 +14,20 @@ import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class WaveDataAdapterTest : FunctionalTestEnv() {
-    val waveDataAdapter = WaveDataAdapter(siteListFunctionFake, dataForSiteFunctionFake)
+    val waveDataAdapter = WaveDataAdapter(marineObservationsFake)
 
     @Test
     fun `should be able to get all wave data`() {
         val allWaveData: List<Location> = waveDataAdapter.getAllWaveData()
         assertThat(allWaveData.size, equalTo(1))
-        val brittanyLightShip = allWaveData.first { it.id == siteId }
-        assertThat(brittanyLightShip.name, equalTo(siteName))
+        val testStation = allWaveData.first { it.id == siteId }
+        assertThat(testStation.name, equalTo(siteName))
     }
 
     @Test
-    fun `should be able to get wave data for site`() {
-        val siteData = dataForSiteFunctionFake(siteId)
-        assertThat(siteData?.name, equalTo(siteName))
+    fun `should return empty list when no marine observations exist`() {
+        val emptyAdapter = WaveDataAdapter(emptyMarineObservationsFake)
+        assertThat(emptyAdapter.getAllWaveData(), equalTo(emptyList()))
     }
 
     @Test

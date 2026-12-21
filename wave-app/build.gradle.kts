@@ -54,7 +54,7 @@ configure<AppEngineAppYamlExtension> {
         setArtifact("build/libs/${project.name}-all.jar")
     }
     deploy {
-        projectId = "analytics-springernature"
+        projectId = "ten-percent-time-481709"
         version = "1"
         stopPreviousVersion = true // etc
     }

@@ -1,23 +1,12 @@
 package com.dhorby.wavemapper.env
 
 import com.dhorby.gcloud.data.TestData
-import com.dhorby.wavemapper.wavemapper.AppFunctions
-import com.dhorby.wavemapper.wavemapper.DataForSiteFunction
-import com.dhorby.wavemapper.wavemapper.SiteListFunction
+import com.dhorby.wavemapper.port.MarineObservationsPort
 
-open class FunctionalTestEnv : AppFunctions {
-    override val siteListFunction: SiteListFunction = { mutableListOf(TestData.testSiteLocation) }
-    override val dataForSiteFunction: DataForSiteFunction = { TestData.testWaveLocation }
+open class FunctionalTestEnv {
+    internal val marineObservationsFake: MarineObservationsPort =
+        MarineObservationsPort { listOf(TestData.testWaveLocation) }
 
-    internal val siteListFunctionFake: SiteListFunction = {
-        mutableListOf(TestData.testSiteLocation)
-    }
-
-    internal val dataForSiteFunctionFake: DataForSiteFunction = {
-        TestData.testWaveLocation
-    }
-
-    internal val dataForSiteWithNoDataFunctionFake: DataForSiteFunction = {
-        TestData.testWaveLocationWithNoData
-    }
+    internal val emptyMarineObservationsFake: MarineObservationsPort =
+        MarineObservationsPort { emptyList() }
 }

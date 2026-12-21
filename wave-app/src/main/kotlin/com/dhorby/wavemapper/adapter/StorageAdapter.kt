@@ -6,7 +6,7 @@ import com.dhorby.wavemapper.model.Location
 import com.dhorby.wavemapper.model.PieceLocation
 import com.dhorby.wavemapper.model.PieceType
 import com.dhorby.wavemapper.model.Player
-import com.dhorby.wavemapper.port.MetOfficePort
+import com.dhorby.wavemapper.port.MarineObservationsPort
 import com.dhorby.wavemapper.port.StoragePort
 import com.dhorby.wavemapper.storage.EntityKind
 import com.dhorby.wavemapper.storage.EntityKind.PIECE_LOCATION
@@ -15,11 +15,11 @@ import com.dhorby.wavemapper.storage.toPieceLocation
 
 class StorageAdapter(
     private val dataStoreClient: Storable,
-) : MetOfficePort(),
-    StoragePort {
+    private val marineObservationsPort: MarineObservationsPort = MarineObservationsPort { emptyList() },
+) : StoragePort {
     override fun getAllPieces(): List<PieceLocation> = dataStoreClient.getAllEntitiesOfKind(PIECE_LOCATION).map { it.toPieceLocation() }
 
-    override fun getLocationData(): List<Location> = waveLocations() + getAllPieces()
+    override fun getLocationData(): List<Location> = marineObservationsPort.getWaveLocations() + getAllPieces()
 
     override fun getDistances(): List<Player> {
         val boats =

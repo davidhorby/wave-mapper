@@ -4,7 +4,7 @@
 flowchart TD
     Browser["🌐 Browser\nHandlebars UI + Google Maps"]
 
-    subgraph GCP["☁️ Google Cloud Platform  (analytics-springernature · europe-west2)"]
+    subgraph GCP["☁️ Google Cloud Platform  (ten-percent-time-481709 · europe-west2)"]
 
         subgraph AppEngine["App Engine — wave-app (Jetty :8080)"]
             direction TB
@@ -38,10 +38,10 @@ flowchart TD
         end
 
         DS[("Cloud Datastore\nkind: PIECE_LOCATION\nfields: id · name · location · type")]
-        SM["🔐 Secret Manager\nmapsApiKey\nmapsApiKeyServer\nMetOfficeApiKey"]
+        SM["🔐 Secret Manager\nmapsApiKey\ngeocodingApiKey"]
     end
 
-    MetOffice["🌊 Met Office DataPoint API\nXML marine buoy observations\n(site list + wave readings)"]
+    MetOffice["🌊 Met Office UK Marine Observations\nAWS Open Data S3 (eu-west-2)\nhourly pipe-delimited CSVs"]
     GMaps["🗺️ Google Maps API\n(geocoding + map tiles)"]
 
     %% Browser ↔ App
@@ -55,7 +55,7 @@ flowchart TD
     WP --> WA
     WA -- "getWavePage()\ngetWaveData()" --> SA
     WA -- "getLocationData()" --> GMapsClient["GoogleMapsClientApi"]
-    WA -- "getSiteList()" --> MOClient["MetOfficeClient"]
+    WA -- "getWaveLocations()" --> MOClient["MetOfficeMarineClient\n(15 min prefix-keyed cache)"]
     WA --> WavePage
 
     %% WebSocket routing
@@ -72,7 +72,7 @@ flowchart TD
     SA --> GD
 
     %% External APIs
-    MOClient -- "XML site list + observations" --> MetOffice
+    MOClient -- "S3 ListObjectsV2 XML + CSVs" --> MetOffice
     GMapsClient --> GMaps
 
     %% Secrets
@@ -99,5 +99,5 @@ flowchart TD
 1. **Page load** — `GET /` → `WaveAdapter.getWavePage()` fetches all `PieceLocation` entities from Datastore + live Met Office buoy positions → serialised to Google Maps JSON → rendered into `WavePage.hbs`
 2. **Race tick** — WebSocket `/move` → `RaceActions.move()` → reads all `BOAT` pieces from Datastore → applies `sailMove()` (bearing + speed navigation) → writes updated positions back to Datastore → pushes new map state to browser over WS
 3. **Race start** — `/start` → moves all boats to `START` position, adds `START`/`FINISH` markers
-4. **Wave data** — `GET /data` → `MetOfficeClient.getSiteList()` → parses XML from Met Office DataPoint API → returns `WaveLocation` list
+4. **Wave data** — `GET /data` → `MetOfficeMarineClient.getWaveLocations()` → lists latest hourly prefix on AWS Open Data S3, fetches station CSVs concurrently (cached ~15 min), returns `WaveLocation` list for stations reporting wave height
 

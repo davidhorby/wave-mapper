@@ -3,13 +3,13 @@
 ## Project Overview
 A sailing race game layered on real-world ocean wave data. Boats, sharks, and pirates race across real Met Office marine observation buoy positions. The main app is deployed to Google App Engine; data-loading routines run as Google Cloud Functions (`sail-engine`).
 
-GCP project: `analytics-springernature` (europe-west2).
+GCP project: `ten-percent-time-481709` (europe-west2).
 
 ## Module Structure
 | Module | Role |
 |---|---|
 | `domain` | Pure Kotlin data models only (`PieceLocation`, `GeoLocation`, `WaveLocation`, `PieceType`, `Player`, etc.) — no dependencies |
-| `shared` | Shared business logic: `DataStoreClient`, `GeoDistance`, `WaveServiceFunctions`, secrets, env settings. Used by both `wave-app` and `sail-engine`. |
+| `shared` | Shared business logic: `DataStoreClient`, `GeoDistance`, secrets, env settings. *(Note: current checkout builds single module `wave-app`.)* |
 | `wave-app` | Main http4k web application (Jetty/App Engine). Hexagonal ports/adapters, HTTP + WebSocket routes, Handlebars UI. |
 | `sail-engine` | Google Cloud Functions for loading data into Firestore/Cloud Storage. |
 
@@ -37,8 +37,9 @@ docker compose -f docker-compose-datastore.yml up
 
 ### Hexagonal (Ports & Adapters)
 `wave-app` ports live in `port/` (e.g., `StoragePort`, `WavePort`) — these are the contracts. Adapters in `adapter/` wire ports to real implementations:
-- `StorageAdapter` implements `StoragePort` via `DataStoreClient` (from `shared`)
-- `WaveAdapter` implements `WavePort`, composing `StorageAdapter`, `GoogleMapsClientApi`, `MetOfficeClient`
+- `StorageAdapter` implements `StoragePort` via `DataStoreClient` and composes `MarineObservationsPort`
+- `WaveAdapter` implements `WavePort`, composing `StorageAdapter`, `GoogleMapsClientApi`, `MarineObservationsPort`
+- `MetOfficeMarineClient` implements `MarineObservationsPort` against public Met Office UK Marine Observations S3 bucket (`eu-west-2`) with a 15-minute prefix-keyed in-memory cache
 
 ### http4k Idioms
 - **Lenses** for all request/response parsing: `Body.auto<WaveLocation>().toLens()`, `WsMessage.auto<AddPieceWsMessage>().toLens()` — see `Helpers.kt`
@@ -53,12 +54,11 @@ Real-time race actions at `/move`, `/start`, `/clear`, `/reset`, `/post`, `/mess
 ```
 RUN_WITH_LOCAL_KEYS=true        # use env vars below instead of GCP Secret Manager
 MAPS_API_KEY=...
-MAPS_API_SERVER_KEY=...
-MET_OFFICE_API_KEY=...
+GEOCODING_API_KEY=...
 ARTIFACTORY_USERNAME=...        # required for Gradle dependency resolution
 ARTIFACTORY_PASSWORD=...
 ```
-In production, `Constants.kt` fetches secrets from **GCP Secret Manager** (`AccessSecretVersion`) using secret names: `mapsApiKey`, `mapsApiKeyServer`, `MetOfficeApiKey`.
+In production, `Constants.kt` fetches secrets from **GCP Secret Manager** (`AccessSecretVersion`) using secret names: `mapsApiKey`, `geocodingApiKey`.
 
 ## Testing Conventions
 - **Test marker interfaces** in `TestTags.kt`: `IntegrationTest` (`@Tag("integration")`) and `FunctionalTest` (`@Tag("functional")`)
@@ -69,8 +69,8 @@ In production, `Constants.kt` fetches secrets from **GCP Secret Manager** (`Acce
 ## External Integrations
 | Service | Purpose | Config |
 |---|---|---|
-| Met Office DataPoint API | Marine observation XML (site list + wave readings) | `MET_OFFICE_API_KEY` |
-| Google Maps | Map rendering in UI | `MAPS_API_KEY` / `MAPS_API_SERVER_KEY` |
+| Met Office UK Marine Observations (AWS Open Data) | Hourly marine observation CSVs (public S3 `eu-west-2`, no API key) | `Constants.MET_OFFICE_S3_BASE_URL` |
+| Google Maps | Map rendering in UI & Geocoding API | `MAPS_API_KEY` / `GEOCODING_API_KEY` |
 | Google Cloud Datastore | Game state persistence (`EntityKind.PIECE_LOCATION`) | ADC / `DATASTORE_EMULATOR_HOST` locally |
 | GCP Secret Manager | API keys in production | `accessSecretVersion("mapsApiKey")` |
 

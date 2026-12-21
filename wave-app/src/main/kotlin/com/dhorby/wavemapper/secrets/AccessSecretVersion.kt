@@ -5,7 +5,7 @@ import com.google.cloud.secretmanager.v1.SecretVersionName
 
 object AccessSecretVersion {
     fun accessSecretVersion(secretId: String): String? {
-        val projectId = "analytics-springernature"
+        val projectId = "ten-percent-time-481709"
         val versionId = "latest"
         return accessSecretVersion(projectId, secretId, versionId)
     }

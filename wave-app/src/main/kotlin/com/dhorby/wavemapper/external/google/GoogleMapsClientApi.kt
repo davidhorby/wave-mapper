@@ -2,7 +2,7 @@ package com.dhorby.wavemapper.external.google
 
 import com.dhorby.wavemapper.model.GoogleMapLocation
 import com.dhorby.wavemapper.model.googleMapLocationLens
-import com.dhorby.wavemapper.wavemapper.Constants.mapsApiKeyServer
+import com.dhorby.wavemapper.wavemapper.Constants.geocodingApiKey
 import org.http4k.core.HttpHandler
 import org.http4k.core.Method
 import org.http4k.core.Request
@@ -18,7 +18,7 @@ class GoogleMapsClientApi(
             Request(Method.GET, "https://maps.googleapis.com/maps/api/geocode/json")
 //        val request = Request(Method.GET, "/maps/api/geocode/json")
                 .query("latlng", "$lat,$lon")
-                .query("key", mapsApiKeyServer)
+                .query("key", geocodingApiKey)
         val response = client(request)
         googleMapLocationLens.extract(response)
         return response.bodyString()
@@ -31,7 +31,7 @@ class GoogleMapsClientApi(
         val request =
             Request(Method.GET, "https://maps.googleapis.com/maps/api/geocode/json")
                 .query("latlng", "$lat,$lon")
-                .query("key", mapsApiKeyServer)
+                .query("key", geocodingApiKey)
         val response = client(request)
         return googleMapLocationLens.extract(response)
     }

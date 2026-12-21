@@ -8,7 +8,7 @@ runtime_config:
 
 env_variables:
   ENV: "live"
-  HOST: "analytics-springernature.nw.r.appspot.com"
+  HOST: "ten-percent-time-481709.nw.r.appspot.com"
 
 automatic_scaling:
   min_num_instances: 1
