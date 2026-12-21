@@ -1,5 +1,9 @@
 ![image](https://github.com/davidhorby/wave-mapper/assets/16700900/39f9e5b9-ea97-49dc-b266-2585339676c5)
 
+# wave-mapper
+
+A lightweight http4k web app that displays live Met Office marine wave buoy observations on Google Maps.
+
 ## Marine Observation Data Source
 
 Wave and wind observations come from [Met Office UK Marine Observations on AWS Open Data](https://registry.opendata.aws/met-office-uk-marine-observations) (`https://met-office-marine-observations-data.s3.eu-west-2.amazonaws.com/`). No API key or AWS account is required.
@@ -8,107 +12,38 @@ Wave and wind observations come from [Met Office UK Marine Observations on AWS O
 
 ## Prerequisites
 
-Java JDK 25 - note that we do not use the Oracle JDK.
+- **Java 21** (Kotlin 2.0.21 does not support JDK 26). On macOS with IntelliJ IDEA installed:
+  ```bash
+  export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
+  ```
+- **Google Cloud CLI (`gcloud`)** for Secret Manager and App Engine deployment.
 
-It is easiest to manage the JDK by using SDKMAN!
+## Running Locally
 
-- Install [SDKMAN!](https://sdkman.io/install)
+No database or emulator is required:
+
 ```bash
-sdk install java 21.0.8-librca
-````
-```bash
-sdk use java 21.0.8-librca
-````
-```bash
-vi ~/.sdkman/etc/config
-````
-    - ensure this line exists in that file: `sdkman_auto_env=true`
-
-Open new terminal. When you cd into a directory with an appropriate `.sdkmanrc` file, sdkman will set the appropriate jdk for you.
-
-
-### Setup Application Default Credentials (ADC)
-```bash
-gcloud auth login --update-adc
+export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
+RUN_WITH_LOCAL_KEYS=true \
+  MAPS_API_KEY="$(gcloud secrets versions access latest --secret=mapsApiKey --project=ten-percent-time-481709)" \
+  GEOCODING_API_KEY="$(gcloud secrets versions access latest --secret=geocodingApiKey --project=ten-percent-time-481709)" \
+  ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" :wave-app:run
 ```
-# Check it is the correct project
+
+Then open `http://localhost:8080/`.
+
+## Build, Test & Deploy
+
 ```bash
-gcloud config get-value project
-```
-# Set the project
-```bash
+# Run unit tests & lint
+./gradlew -Dorg.gradle.java.home="$JAVA_HOME" :wave-app:ktlintCheck :wave-app:test
+
+# Build deployable fat jar
+./gradlew -Dorg.gradle.java.home="$JAVA_HOME" :wave-app:shadowJar
+
+# Deploy to App Engine (ten-percent-time-481709, europe-west2)
 gcloud config set project ten-percent-time-481709
-```
-# Set the region
-```bash
-gcloud config set functions/region europe-west2
-```
-## Install cloud datastore emulator
-```bash
-gcloud components install cloud-datastore-emulator
-```
-```bash
-gcloud beta emulators datastore start --data-dir=./.datastore-localdb
-```
-```bash
-export DATASTORE_EMULATOR_HOST=localhost:8081
-```
-To run the datastore emulator in docker
-```bash
-docker compose -f docker-compose-datastore.yml up
+gcloud app deploy ./wave-app/build/libs/wave-app-all.jar --appyaml=./wave-app/src/main/appengine/app.yaml
 ```
 
-
-
-### Automatically set the environment variable
-```bash
-gcloud beta emulators datastore env-init
-```
-will result in 
-
-export DATASTORE_DATASET=ten-percent-time-481709
-export DATASTORE_EMULATOR_HOST=localhost:8081
-export DATASTORE_EMULATOR_HOST_PATH=localhost:8081/datastore
-export DATASTORE_HOST=http://localhost:8081
-export DATASTORE_PROJECT_ID=ten-percent-time-481709
-
-
-[//]: # ($&#40;gcloud beta emulators datastore env-init&#41;)
-
-## Build and deploy the wave application
-
-### Build the deployable jar
-```bash
-./gradlew wave-app:clean wave-app:shadowJar
-```
-
-### Deploy the app
-```bash
-gcloud app deploy ./wave-app/build/libs/wave-app.jar --appyaml=./wave-app/app.yaml
-```
-
-### Stream logs from the command line by running
-```bash
-gcloud app logs tail -s default
-```
-
-### View application in the web browser run
-```bash
-gcloud app browse
-```
-
-### Build the cloud function jar
-```bash
-./gradlew wave-app:clean wave-app:shadowJar
-```
-
-### Deploy the cloud function jar
-```bash
-gcloud app deploy ./wave-app/build/libs/wave-app.jar
-```
-
-### Run the app
-```bash
-./gradlew run
-```
-The goto http://localhost:8080/
+See [`wave-app/README.md`](wave-app/README.md) for smoke tests and additional details.

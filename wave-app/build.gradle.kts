@@ -31,9 +31,6 @@ dependencies {
     implementation(libs.bundles.googleCloud)
 
     testImplementation(libs.bundles.test)
-    testImplementation(libs.http4k.client.tracerbullet)
-    testImplementation(libs.gcloud.bigquery)
-    testImplementation("org.testcontainers:gcloud:1.21.3")
 
     testRuntimeOnly(libs.bundles.testRuntime)
 }
