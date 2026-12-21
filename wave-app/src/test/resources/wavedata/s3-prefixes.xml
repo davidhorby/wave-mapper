@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+    <Name>met-office-marine-observations-data</Name>
+    <Prefix></Prefix>
+    <KeyCount>2</KeyCount>
+    <MaxKeys>1000</MaxKeys>
+    <Delimiter>/</Delimiter>
+    <IsTruncated>false</IsTruncated>
+    <CommonPrefixes>
+        <Prefix>202612211015_202612210900_202612210959/</Prefix>
+    </CommonPrefixes>
+    <CommonPrefixes>
+        <Prefix>202612211115_202612211000_202612211059/</Prefix>
+    </CommonPrefixes>
+</ListBucketResult>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+    <Name>met-office-marine-observations-data</Name>
+    <Prefix>202612211115_202612211000_202612211059/</Prefix>
+    <KeyCount>3</KeyCount>
+    <MaxKeys>1000</MaxKeys>
+    <IsTruncated>false</IsTruncated>
+    <Contents>
+        <Key>202612211115_202612211000_202612211059/e1_buoy_329816df-e7f6-4b69-a00f-482aec9ec4d6.csv</Key>
+    </Contents>
+    <Contents>
+        <Key>202612211115_202612211000_202612211059/l4_buoy_e23dfa0b-4c2d-4ccf-88ef-a7b59af93d89.csv</Key>
+    </Contents>
+    <Contents>
+        <Key>202612211115_202612211000_202612211059/alert_automatic_weather_station_6026bd7b-e1dd-4dc1-8f39-d9fbbe19f40f.csv</Key>
+    </Contents>
+</ListBucketResult>

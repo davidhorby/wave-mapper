@@ -11,13 +11,22 @@
             callback: drawMap
         });
 
+        function waveIcon(size, fill, label) {
+            const r = size / 2;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+                `<circle cx="${r}" cy="${r}" r="${r - 2}" fill="${fill}" stroke="#ffffff" stroke-width="2"/>` +
+                `<path d="M${size * 0.25} ${size * 0.56} Q${size * 0.375} ${size * 0.36} ${size * 0.5} ${size * 0.56} T${size * 0.75} ${size * 0.56}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>` +
+                `<title>${label}</title></svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
         const icons = {
-            verybig: { url: 'https://icons.iconarchive.com/icons/iconsmind/outline/72/Wave-icon.png' },
-            big: { url: 'https://icons.iconarchive.com/icons/iconsmind/outline/64/Wave-icon.png' },
-            medium: { url: 'https://icons.iconarchive.com/icons/iconsmind/outline/48/Wave-icon.png' },
-            small: { url: 'https://icons.iconarchive.com/icons/iconsmind/outline/32/Wave-icon.png' },
-            verysmall: { url: 'https://icons.iconarchive.com/icons/iconsmind/outline/24/Wave-icon.png' },
-            notavailable: { url: 'https://icons.iconarchive.com/icons/webiconset/blogging/16/Not-Available-for-Work-icon.png' }
+            verybig: { url: waveIcon(40, '#b91c1c', 'Very big wave (>= 3.0m)') },
+            big: { url: waveIcon(34, '#ea580c', 'Big wave (1.0 - 3.0m)') },
+            medium: { url: waveIcon(28, '#ca8a04', 'Medium wave (0.8 - 1.0m)') },
+            small: { url: waveIcon(24, '#0284c7', 'Small wave (0.4 - 0.8m)') },
+            verysmall: { url: waveIcon(20, '#16a34a', 'Very small wave (<= 0.4m)') },
+            notavailable: { url: waveIcon(20, '#6b7280', 'Not available') }
         };
 
         const mapOptions = {
