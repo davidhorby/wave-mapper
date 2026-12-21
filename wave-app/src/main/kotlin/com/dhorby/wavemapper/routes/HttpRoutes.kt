@@ -2,10 +2,7 @@ package com.dhorby.wavemapper.routes
 
 import com.dhorby.wavemapper.adapter.WaveAdapter
 import com.dhorby.wavemapper.adapter.WaveDataAdapter
-import com.dhorby.wavemapper.endpoints.http.dataSheet
-import com.dhorby.wavemapper.endpoints.http.properties
 import com.dhorby.wavemapper.endpoints.http.waveData
-import com.dhorby.wavemapper.endpoints.http.waveMap
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
 import com.dhorby.wavemapper.external.metoffice.MetOfficeMarineClient
 import com.dhorby.wavemapper.handlers.WaveHandlers
@@ -55,9 +52,6 @@ object HttpRoutes {
             },
             "/" bind Method.GET to waveHandlers.getWavePage(),
             "/data" bind Method.GET to waveData(waveDataAdapter),
-            "/properties" bind Method.GET to properties(),
-            "/datasheet" bind Method.GET to dataSheet(),
-            "/map" bind Method.GET to waveMap(),
             "/css" bind
                 static(
                     ResourceLoader.Classpath("/css"),
