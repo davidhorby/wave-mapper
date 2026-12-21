@@ -14,7 +14,6 @@ buildscript {
 plugins {
     id("com.gradleup.shadow") version "9.2.2"
     id("org.jlleitschuh.gradle.ktlint") version "13.1.0"
-    `java-test-fixtures`
     application
 }
 
@@ -25,21 +24,16 @@ application {
 }
 
 dependencies {
-
     implementation(libs.bundles.kotlin)
     implementation(libs.result4k)
     implementation(libs.bundles.http4k)
     implementation(libs.bundles.jackson)
     implementation(libs.bundles.googleCloud)
 
-    testFixturesImplementation(libs.bundles.googleCloud)
-    testFixturesImplementation(libs.junitJupiterApi)
-    testFixturesImplementation("org.testcontainers:gcloud:1.21.3")
     testImplementation(libs.bundles.test)
-    testImplementation(libs.bundles.googleCloudAppEngineTest)
+    testImplementation(libs.http4k.client.tracerbullet)
+    testImplementation(libs.gcloud.bigquery)
     testImplementation("org.testcontainers:gcloud:1.21.3")
-    testImplementation(libs.bundles.googleCloud)
-    testFixturesApi(libs.http4kTestingChaos)
 
     testRuntimeOnly(libs.bundles.testRuntime)
 }
@@ -56,6 +50,6 @@ configure<AppEngineAppYamlExtension> {
     deploy {
         projectId = "ten-percent-time-481709"
         version = "1"
-        stopPreviousVersion = true // etc
+        stopPreviousVersion = true
     }
 }

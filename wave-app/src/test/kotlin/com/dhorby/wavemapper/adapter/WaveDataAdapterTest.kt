@@ -1,7 +1,7 @@
 package com.dhorby.wavemapper.adapter
 
-import com.dhorby.gcloud.data.TestData.siteId
-import com.dhorby.gcloud.data.TestData.siteName
+import com.dhorby.wavemapper.data.TestData.siteId
+import com.dhorby.wavemapper.data.TestData.siteName
 import com.dhorby.wavemapper.datautils.toGoogleMapFormat
 import com.dhorby.wavemapper.env.FunctionalTestEnv
 import com.dhorby.wavemapper.model.Location
