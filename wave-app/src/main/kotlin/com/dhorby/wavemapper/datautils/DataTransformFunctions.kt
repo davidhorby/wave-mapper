@@ -2,15 +2,26 @@ package com.dhorby.wavemapper.datautils
 
 import com.dhorby.wavemapper.model.WaveLocation
 import com.dhorby.wavemapper.wavemapper.mapWaveHeightToIcon
+import com.fasterxml.jackson.databind.ObjectMapper
+
+private val mapJsonMapper = ObjectMapper()
 
 fun List<WaveLocation>.toGoogleMapFormat(): String {
-    val header = "['Lat', 'Long', 'Name', 'Marker'],"
+    val header = listOf("Lat", "Long", "Name", "Marker")
     val rows =
         this.map { location ->
-            val waveHeight: Float = location.waveDataReadings.firstOrNull()?.waveHeight ?: 0F
-            val windSpeed = location.waveDataReadings.firstOrNull()?.windSpeed ?: 0
-            val windDirection = location.waveDataReadings.firstOrNull()?.windDirection ?: ""
-            "[${location.geoLocation.lat},${location.geoLocation.lon},'${location.name}  ${waveHeight}m ${windSpeed}km $windDirection', '${waveHeight.mapWaveHeightToIcon()}']"
+            val reading = location.waveDataReadings.firstOrNull()
+            val waveHeight: Float = reading?.waveHeight ?: 0F
+            val windSpeed = reading?.windSpeed ?: 0
+            val windDirection = reading?.windDirection ?: ""
+            listOf(
+                location.geoLocation.lat,
+                location.geoLocation.lon,
+                "${location.name}  ${waveHeight}m ${windSpeed}km $windDirection",
+                waveHeight.mapWaveHeightToIcon(),
+            )
         }
-    return header + rows.joinToString(",")
+    return mapJsonMapper
+        .writeValueAsString(listOf(header) + rows)
+        .replace("</", "<\\/")
 }
