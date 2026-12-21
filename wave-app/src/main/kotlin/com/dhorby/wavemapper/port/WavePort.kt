@@ -12,12 +12,4 @@ interface WavePort {
         lat: Float,
         lon: Float,
     ): String
-
-    fun addPiece(parametersMap: Map<String, List<String?>>): Boolean
-
-    fun startRace()
-
-    fun move()
-
-    fun clear()
 }
