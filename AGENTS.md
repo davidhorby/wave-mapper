@@ -29,7 +29,6 @@ RUN_WITH_LOCAL_KEYS=true \
 - **Hexagonal ports/adapters**:
   - `MarineObservationsPort` implemented by `MetOfficeMarineClient` (AWS Open Data S3 `eu-west-2`, 15-minute prefix-keyed in-memory cache, concurrent CSV fetches)
   - `WavePort` implemented by `WaveAdapter` (composes `GoogleMapsClientApi` and `MarineObservationsPort`)
-  - `WaveDataPort` implemented by `WaveDataAdapter`
 - **http4k**:
   - Lenses in `Helpers.kt`
   - Routing composed in `routes/HttpRoutes.kt`

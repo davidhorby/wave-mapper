@@ -1,14 +1,11 @@
 package com.dhorby.wavemapper.routes
 
 import com.dhorby.wavemapper.adapter.WaveAdapter
-import com.dhorby.wavemapper.adapter.WaveDataAdapter
-import com.dhorby.wavemapper.endpoints.http.waveData
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
 import com.dhorby.wavemapper.external.metoffice.MetOfficeMarineClient
 import com.dhorby.wavemapper.handlers.WaveHandlers
 import com.dhorby.wavemapper.handlers.withEvents
 import com.dhorby.wavemapper.port.MarineObservationsPort
-import com.dhorby.wavemapper.port.WaveDataPort
 import org.http4k.client.ApacheClient
 import org.http4k.contract.contract
 import org.http4k.contract.meta
@@ -36,7 +33,6 @@ object HttpRoutes {
         apacheHandler: HttpHandler = ApacheClient(),
         marineObservationsPort: MarineObservationsPort = MetOfficeMarineClient(apacheHandler),
     ): HttpHandler {
-        val waveDataAdapter: WaveDataPort = WaveDataAdapter(marineObservationsPort)
         val waveHandlers =
             WaveHandlers(
                 wavePort =
@@ -51,7 +47,7 @@ object HttpRoutes {
                 Response(Status.OK).body("pong")
             },
             "/" bind Method.GET to waveHandlers.getWavePage(),
-            "/data" bind Method.GET to waveData(waveDataAdapter),
+            "/data" bind Method.GET to waveHandlers.getWaveData(),
             "/css" bind
                 static(
                     ResourceLoader.Classpath("/css"),

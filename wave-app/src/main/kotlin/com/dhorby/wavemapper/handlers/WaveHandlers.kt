@@ -1,6 +1,6 @@
 package com.dhorby.wavemapper.handlers
 
-import com.dhorby.wavemapper.model.Location
+import com.dhorby.wavemapper.model.WaveLocation
 import com.dhorby.wavemapper.port.WavePort
 import com.dhorby.wavemapper.waveLocationListBodyLens
 import org.http4k.core.HttpHandler
@@ -41,7 +41,7 @@ class WaveHandlers(
 
     fun getWaveData(): HttpHandler =
         {
-            val allWaveData: MutableList<Location> = wavePort.getWaveData()
+            val allWaveData: List<WaveLocation> = wavePort.getWaveData()
             Response(OK).with(waveLocationListBodyLens of allWaveData)
         }
 

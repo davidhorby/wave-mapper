@@ -4,7 +4,7 @@ import com.dhorby.wavemapper.external.google.FakeGoogleMapsHandler
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
 import com.dhorby.wavemapper.external.metoffice.FakeMetOfficeS3Handler
 import com.dhorby.wavemapper.external.metoffice.MetOfficeMarineClient
-import com.dhorby.wavemapper.model.Location
+import com.dhorby.wavemapper.model.WaveLocation
 import com.natpryce.hamkrest.assertion.assertThat
 import com.natpryce.hamkrest.equalTo
 import com.natpryce.hamkrest.present
@@ -36,7 +36,7 @@ class WaveAdapterTest {
                 googleMapsClientApi = GoogleMapsClientApi(FakeGoogleMapsHandler()),
                 marineObservationsPort = marineClient(),
             )
-        val waveData: MutableList<Location> = waveAdapter.getWaveData()
+        val waveData: List<WaveLocation> = waveAdapter.getWaveData()
         assertThat(waveData.size, equalTo(1))
         assertThat(waveData.single().id, equalTo("e1_buoy"))
     }

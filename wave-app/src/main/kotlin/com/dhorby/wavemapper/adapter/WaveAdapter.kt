@@ -3,7 +3,7 @@ package com.dhorby.wavemapper.adapter
 import com.dhorby.wavemapper.components.WavePage
 import com.dhorby.wavemapper.datautils.toGoogleMapFormat
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
-import com.dhorby.wavemapper.model.Location
+import com.dhorby.wavemapper.model.WaveLocation
 import com.dhorby.wavemapper.port.MarineObservationsPort
 import com.dhorby.wavemapper.port.WavePort
 import com.dhorby.wavemapper.wavemapper.Constants.mapsApiKey
@@ -18,7 +18,7 @@ class WaveAdapter(
     private val log: Logger = LoggerFactory.getLogger(WaveAdapter::class.java)
 
     override fun getWavePage(): ViewModel? {
-        val theData: String = marineObservationsPort.getWaveLocations().toGoogleMapFormat()
+        val theData: String = getWaveData().toGoogleMapFormat()
         return mapsApiKey.let { key ->
             try {
                 WavePage(
@@ -33,7 +33,10 @@ class WaveAdapter(
         }
     }
 
-    override fun getWaveData(): MutableList<Location> = marineObservationsPort.getWaveLocations().toMutableList()
+    override fun getWaveData(): List<WaveLocation> =
+        marineObservationsPort
+            .getWaveLocations()
+            .filter { it.id.isNotEmpty() }
 
     override fun getLocationData(
         lat: Float,
