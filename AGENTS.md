@@ -8,7 +8,7 @@ Single Gradle module: `wave-app` (`settings.gradle.kts` includes only `wave-app`
 
 ## Critical Developer Commands
 ```bash
-# Run locally (starts on :8080, no database/emulator required)
+# Run locally (starts on :8080)
 export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
 RUN_WITH_LOCAL_KEYS=true \
   MAPS_API_KEY=... \

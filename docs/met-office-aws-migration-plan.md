@@ -183,7 +183,7 @@ All design decisions were resolved on 21 December 2026:
 ## 7. Verification Plan
 
 1. **Automated build & checks:**
-   - `./gradlew :wave-app:test` (unit tests pass offline; note Datastore integration tests require `DATASTORE_EMULATOR_HOST` / Docker if run)
+   - `./gradlew :wave-app:test` (unit tests pass offline)
    - `./gradlew :wave-app:ktlintCheck` (formatting matches project rules — ktlint plugin is configured in `wave-app/build.gradle.kts`)
    - `./gradlew :wave-app:shadowJar` (confirm fat jar builds cleanly)
 2. **Live smoke test (local):**
@@ -203,6 +203,6 @@ All design decisions were resolved on 21 December 2026:
 | Bucket schema or column names change | Parse by CSV header name; log missing expected columns cleanly instead of crashing |
 | Slow page loads fetching ~55 CSVs per request | In-memory cache keyed by latest hourly prefix (~15 min TTL), bounded concurrent HTTP fetches on refresh, and reasonable connect/read timeouts on `ApacheClient` |
 | S3 prefix listing exceeds 1,000 entries | Handle `IsTruncated` / `NextContinuationToken` in `ListObjectsV2` parser |
-| Buoy IDs change from numeric to UUIDs | Confirm nothing in Datastore persists numeric buoy IDs (currently only `PIECE_LOCATION` entities are stored in Datastore) |
+| Buoy IDs change from numeric to UUIDs | Confirm no downstream consumers depend on numeric buoy IDs |
 | Transient AWS/network outage | Catch per-buoy and listing errors, log via SLF4J, and return last cached list if available rather than failing `GET /` |
 | Licence compliance | Include CC BY-SA 4.0 attribution to British Crown copyright / Met Office |

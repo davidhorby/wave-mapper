@@ -107,7 +107,7 @@ sequenceDiagram
 
 ## Key Design Notes
 
-- **No database required:** All marine observation data is fetched from the public AWS Open Data S3 bucket and cached in memory per hourly prefix (~15-minute TTL), retaining the last good snapshot if S3 is unavailable.
+- **In-memory caching:** All marine observation data is fetched from the public AWS Open Data S3 bucket and cached in memory per hourly prefix (~15-minute TTL), retaining the last good snapshot if S3 is unavailable.
 - **Zero Met Office credentials:** No `MET_OFFICE_API_KEY` or AWS SDK is needed; S3 is queried over plain HTTPS.
 - **Two Google Maps keys:** `mapsApiKey` (HTTP-referrer restricted) is embedded in `WavePage.hbs` for the browser map; `geocodingApiKey` (no referrer restriction) is used server-side by `GoogleMapsClientApi`.
 - **Attribution:** Data is British Crown copyright, the Met Office, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

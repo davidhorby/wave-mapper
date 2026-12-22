@@ -20,8 +20,6 @@ Wave and wind observations come from [Met Office UK Marine Observations on AWS O
 
 ## Running Locally
 
-No database or emulator is required:
-
 ```bash
 export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
 RUN_WITH_LOCAL_KEYS=true \

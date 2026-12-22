@@ -18,7 +18,7 @@ Wave and wind observations come from [Met Office UK Marine Observations on AWS O
 
 ## Running Locally
 
-### 1. Run the app (no database/emulator needed)
+### 1. Run the app
 
 From the repo root (`wave-mapper/`):
 
