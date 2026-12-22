@@ -20,4 +20,8 @@ object Constants {
 
     const val MET_OFFICE_S3_BASE_URL =
         "https://met-office-marine-observations-data.s3.eu-west-2.amazonaws.com/"
+    const val NDBC_LATEST_OBS_URL =
+        "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt"
+    const val NDBC_ACTIVE_STATIONS_URL =
+        "https://www.ndbc.noaa.gov/activestations.xml"
 }

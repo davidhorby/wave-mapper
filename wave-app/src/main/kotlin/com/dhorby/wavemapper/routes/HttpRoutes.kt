@@ -3,9 +3,12 @@ package com.dhorby.wavemapper.routes
 import com.dhorby.wavemapper.adapter.WaveAdapter
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
 import com.dhorby.wavemapper.external.metoffice.MetOfficeMarineClient
+import com.dhorby.wavemapper.external.ndbc.NdbcMarineClient
 import com.dhorby.wavemapper.handlers.WaveHandlers
 import com.dhorby.wavemapper.handlers.withEvents
+import com.dhorby.wavemapper.port.CompositeMarineObservationsPort
 import com.dhorby.wavemapper.port.MarineObservationsPort
+import com.dhorby.wavemapper.wavemapper.EnvSettings
 import org.http4k.client.ApacheClient
 import org.http4k.contract.contract
 import org.http4k.contract.meta
@@ -31,7 +34,7 @@ object HttpRoutes {
     operator fun invoke(
         events: (Event) -> Unit,
         apacheHandler: HttpHandler = ApacheClient(),
-        marineObservationsPort: MarineObservationsPort = MetOfficeMarineClient(apacheHandler),
+        marineObservationsPort: MarineObservationsPort = defaultMarineObservationsPort(apacheHandler),
     ): HttpHandler {
         val waveHandlers =
             WaveHandlers(
@@ -63,5 +66,19 @@ object HttpRoutes {
                 },
             static(ResourceLoader.Classpath("public")),
         ).withEvents(events)
+    }
+
+    private fun defaultMarineObservationsPort(
+        apacheHandler: HttpHandler,
+        enableNdbc: Boolean = EnvSettings.ENABLE_NDBC,
+    ): MarineObservationsPort {
+        val sources =
+            buildList {
+                add(MetOfficeMarineClient(apacheHandler))
+                if (enableNdbc) {
+                    add(NdbcMarineClient(apacheHandler))
+                }
+            }
+        return CompositeMarineObservationsPort(sources)
     }
 }

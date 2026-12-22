@@ -1,5 +1,6 @@
 package com.dhorby.wavemapper.external.metoffice
 
+import com.dhorby.wavemapper.external.MarineUnits
 import com.dhorby.wavemapper.model.GeoLocation
 import com.dhorby.wavemapper.model.WaveDataReading
 import com.dhorby.wavemapper.model.WaveLocation
@@ -12,26 +13,6 @@ object MarineObservationCsvParser {
     private val xmlMapper = XmlMapper()
     private val trailingUuidRegex =
         Regex("_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.csv$")
-    private val compassPoints =
-        arrayOf(
-            "N",
-            "NNE",
-            "NE",
-            "ENE",
-            "E",
-            "ESE",
-            "SE",
-            "SSE",
-            "S",
-            "SSW",
-            "SW",
-            "WSW",
-            "W",
-            "WNW",
-            "NW",
-            "NNW",
-        )
-    private const val MS_TO_KMH = 3.6
 
     data class S3ListResult<T>(
         val items: List<T>,
@@ -86,11 +67,7 @@ object MarineObservationCsvParser {
             .removeSuffix(".csv")
     }
 
-    fun degreesToCompass(degrees: Double): String {
-        val normalized = ((degrees % 360.0) + 360.0) % 360.0
-        val index = ((normalized / 22.5).roundToInt()) % compassPoints.size
-        return compassPoints[index]
-    }
+    fun degreesToCompass(degrees: Double): String = MarineUnits.degreesToCompass(degrees)
 
     fun parseStationCsv(
         key: String,
@@ -130,7 +107,7 @@ object MarineObservationCsvParser {
             row
                 .valueAt(indexByName, "wind_speed_marine")
                 ?.toDoubleOrNull()
-                ?.let { (it * MS_TO_KMH).roundToInt() }
+                ?.let { (it * MarineUnits.MS_TO_KMH).roundToInt() }
                 ?: 0
 
         val windDirection =
