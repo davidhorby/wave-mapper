@@ -24,4 +24,7 @@ object Constants {
         "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt"
     const val NDBC_ACTIVE_STATIONS_URL =
         "https://www.ndbc.noaa.gov/activestations.xml"
+    const val IRISH_MARINE_IWB_URL =
+        "https://erddap.marine.ie/erddap/tabledap/IWBNetwork.csv" +
+            "?time,station_id,latitude,longitude,WaveHeight,WindSpeed,WindDirection&time>=now-3hours"
 }

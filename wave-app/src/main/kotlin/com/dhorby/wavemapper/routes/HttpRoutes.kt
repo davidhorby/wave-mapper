@@ -2,6 +2,7 @@ package com.dhorby.wavemapper.routes
 
 import com.dhorby.wavemapper.adapter.WaveAdapter
 import com.dhorby.wavemapper.external.google.GoogleMapsClientApi
+import com.dhorby.wavemapper.external.irishmarine.IrishMarineClient
 import com.dhorby.wavemapper.external.metoffice.MetOfficeMarineClient
 import com.dhorby.wavemapper.external.ndbc.NdbcMarineClient
 import com.dhorby.wavemapper.handlers.WaveHandlers
@@ -70,11 +71,15 @@ object HttpRoutes {
 
     private fun defaultMarineObservationsPort(
         apacheHandler: HttpHandler,
+        enableIrishMarine: Boolean = EnvSettings.ENABLE_IRISH_MARINE,
         enableNdbc: Boolean = EnvSettings.ENABLE_NDBC,
     ): MarineObservationsPort {
         val sources =
             buildList {
                 add(MetOfficeMarineClient(apacheHandler))
+                if (enableIrishMarine) {
+                    add(IrishMarineClient(apacheHandler))
+                }
                 if (enableNdbc) {
                     add(NdbcMarineClient(apacheHandler))
                 }
