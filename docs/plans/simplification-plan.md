@@ -18,8 +18,8 @@ Expected outcomes:
 ## Phase 1 — Strip Unused Gradle Dependencies
 
 ### Files to update
-- [`gradle/libs.versions.toml`](../gradle/libs.versions.toml)
-- [`wave-app/build.gradle.kts`](../wave-app/build.gradle.kts)
+- [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml)
+- [`wave-app/build.gradle.kts`](../../wave-app/build.gradle.kts)
 
 ### Changes
 1. **Remove unused GCP libraries** (keep only `gcloud-secretmanager`):
@@ -53,7 +53,7 @@ Expected outcomes:
    - `docker-compose-datastore.yml`
    - `bin/start-datastore-local.sh` *(if no longer used)*
    - `shared/` *(verify empty/unused before deleting)*
-3. Update root [`README.md`](../README.md) to remove outdated Datastore emulator instructions and align with [`wave-app/README.md`](../wave-app/README.md).
+3. Update root [`README.md`](../../README.md) to remove outdated Datastore emulator instructions and align with [`wave-app/README.md`](../../wave-app/README.md).
 
 ---
 
@@ -94,7 +94,7 @@ Expected outcomes:
 
 ## Phase 5 — Small Robustness Polish
 
-- Update [`DataTransformFunctions.kt`](../wave-app/src/main/kotlin/com/dhorby/wavemapper/datautils/DataTransformFunctions.kt) to serialize buoy rows safely (e.g. escape single quotes/backslashes or serialize with Jackson `ObjectMapper` instead of raw `'${location.name}...'` string interpolation) so a buoy name containing an apostrophe cannot break the inline script in `WavePage.hbs`.
+- Update [`DataTransformFunctions.kt`](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/datautils/DataTransformFunctions.kt) to serialize buoy rows safely (e.g. escape single quotes/backslashes or serialize with Jackson `ObjectMapper` instead of raw `'${location.name}...'` string interpolation) so a buoy name containing an apostrophe cannot break the inline script in `WavePage.hbs`.
 - Add a unit test covering a station name containing an apostrophe.
 
 ---

@@ -17,13 +17,13 @@ Add real-time observations from the **Irish Marine Institute Weather Buoy Networ
 
 ## 2. Current State
 
-- **`MarineObservationsPort`** ([MarineObservationsPort.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/port/MarineObservationsPort.kt)) is implemented by:
+- **`MarineObservationsPort`** ([MarineObservationsPort.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/port/MarineObservationsPort.kt)) is implemented by:
   - `MetOfficeMarineClient` (UK & NE Atlantic S3 CSVs, 15-minute cache)
   - `NdbcMarineClient` (NOAA NDBC `latest_obs.txt` + daily-cached `activestations.xml`, North Atlantic bounds, 15-minute cache)
-- **`CompositeMarineObservationsPort`** ([CompositeMarineObservationsPort.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/port/CompositeMarineObservationsPort.kt)) merges sources with per-source error isolation and `0.05°` cross-source proximity deduplication (preferring earlier sources).
-- **`MarineUnits`** ([MarineUnits.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/external/MarineUnits.kt)) already provides `MS_TO_KMH` and `degreesToCompass(degrees: Double): String`.
-- **`EnvSettings.kt`** ([EnvSettings.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/EnvSettings.kt)) supports feature flags (currently `ENABLE_NDBC`).
-- **`HttpRoutes.kt`** ([HttpRoutes.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/routes/HttpRoutes.kt)) builds `defaultMarineObservationsPort(apacheHandler)`.
+- **`CompositeMarineObservationsPort`** ([CompositeMarineObservationsPort.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/port/CompositeMarineObservationsPort.kt)) merges sources with per-source error isolation and `0.05°` cross-source proximity deduplication (preferring earlier sources).
+- **`MarineUnits`** ([MarineUnits.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/external/MarineUnits.kt)) already provides `MS_TO_KMH` and `degreesToCompass(degrees: Double): String`.
+- **`EnvSettings.kt`** ([EnvSettings.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/EnvSettings.kt)) supports feature flags (currently `ENABLE_NDBC`).
+- **`HttpRoutes.kt`** ([HttpRoutes.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/routes/HttpRoutes.kt)) builds `defaultMarineObservationsPort(apacheHandler)`.
 
 ---
 

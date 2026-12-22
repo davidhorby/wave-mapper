@@ -128,9 +128,9 @@ Additional notes:
 
 During review of this repository, the legacy DataPoint integration was found in:
 
-- [`wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/Constants.kt`](../wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/Constants.kt) — defines `siteListUrl`, `MET_OFFICE_URL`, and `metOfficeApiKey`
+- [`wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/Constants.kt`](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/Constants.kt) — defines `siteListUrl`, `MET_OFFICE_URL`, and `metOfficeApiKey`
 - [`wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/MetOfficeClient.kt`](../wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/MetOfficeClient.kt) — XML fetching and parsing
 - [`wave-app/src/main/kotlin/com/dhorby/wavemapper/port/MetOfficePort.kt`](../wave-app/src/main/kotlin/com/dhorby/wavemapper/port/MetOfficePort.kt) — **duplicate** XML fetching and parsing logic (good opportunity to consolidate behind a single client during migration)
-- [`wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/WaveDataHelpers.kt`](../wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/WaveDataHelpers.kt) — `getSiteLocations()` and `getLocation()` XML `JsonNode` parsers
-- [`wave-app/src/main/kotlin/com/dhorby/wavemapper/model/WaveDataReading.kt`](../wave-app/src/main/kotlin/com/dhorby/wavemapper/model/WaveDataReading.kt) — target data class (`date`, `waveHeight`, `windSpeed`, `windDirection`)
-- [`wave-app/run-in-docker.sh`](../wave-app/run-in-docker.sh), [`README.md`](../README.md), [`wave-app/README.md`](../wave-app/README.md), [`ARCHITECTURE.md`](../ARCHITECTURE.md) — references to `MetOfficeApiKey` / legacy URLs
+- [`wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/WaveDataHelpers.kt`](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/wavemapper/WaveDataHelpers.kt) — `getSiteLocations()` and `getLocation()` XML `JsonNode` parsers
+- [`wave-app/src/main/kotlin/com/dhorby/wavemapper/model/WaveDataReading.kt`](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/model/WaveDataReading.kt) — target data class (`date`, `waveHeight`, `windSpeed`, `windDirection`)
+- [`wave-app/run-in-docker.sh`](../../wave-app/run-in-docker.sh), [`README.md`](../../README.md), [`wave-app/README.md`](../../wave-app/README.md), [`ARCHITECTURE.md`](../../ARCHITECTURE.md) — references to `MetOfficeApiKey` / legacy URLs

@@ -19,11 +19,11 @@ Add **NOAA National Data Buoy Center (NDBC)** live observations from the single 
 
 In the current codebase:
 
-- **`MarineObservationsPort`** ([MarineObservationsPort.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/port/MarineObservationsPort.kt)) is a single-method `fun interface` returning `List<WaveLocation>`.
-- **`MetOfficeMarineClient`** ([MetOfficeMarineClient.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/MetOfficeMarineClient.kt)) is the only implementation, wired as the default parameter in **`HttpRoutes.invoke(...)`** ([HttpRoutes.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/routes/HttpRoutes.kt)).
-- **`MarineObservationCsvParser`** ([MarineObservationCsvParser.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/MarineObservationCsvParser.kt)) already provides `degreesToCompass(degrees: Double): String` and `MS_TO_KMH = 3.6`.
-- **`WavePage.hbs`** ([WavePage.hbs](../wave-app/src/main/resources/templates/WavePage.hbs)) renders `arrayToDataTable({{{waveData}}})` with `zoomLevel: 4` and a Met Office CC BY-SA 4.0 footer.
-- **`DataTransformFunctions.kt`** ([DataTransformFunctions.kt](../wave-app/src/main/kotlin/com/dhorby/wavemapper/datautils/DataTransformFunctions.kt)) formats each marker label as `"${location.name}  ${waveHeight}m ${windSpeed}km $windDirection"`.
+- **`MarineObservationsPort`** ([MarineObservationsPort.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/port/MarineObservationsPort.kt)) is a single-method `fun interface` returning `List<WaveLocation>`.
+- **`MetOfficeMarineClient`** ([MetOfficeMarineClient.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/MetOfficeMarineClient.kt)) is the only implementation, wired as the default parameter in **`HttpRoutes.invoke(...)`** ([HttpRoutes.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/routes/HttpRoutes.kt)).
+- **`MarineObservationCsvParser`** ([MarineObservationCsvParser.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/external/metoffice/MarineObservationCsvParser.kt)) already provides `degreesToCompass(degrees: Double): String` and `MS_TO_KMH = 3.6`.
+- **`WavePage.hbs`** ([WavePage.hbs](../../wave-app/src/main/resources/templates/WavePage.hbs)) renders `arrayToDataTable({{{waveData}}})` with `zoomLevel: 4` and a Met Office CC BY-SA 4.0 footer.
+- **`DataTransformFunctions.kt`** ([DataTransformFunctions.kt](../../wave-app/src/main/kotlin/com/dhorby/wavemapper/datautils/DataTransformFunctions.kt)) formats each marker label as `"${location.name}  ${waveHeight}m ${windSpeed}km $windDirection"`.
 
 ---
 

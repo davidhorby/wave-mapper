@@ -2,7 +2,7 @@
 
 > Status: Implemented (verify live wind_speed_marine units & deploy before deleting GCP secret)  
 > Date: 21 December 2026  
-> Reference: [met-office-marine-data-migration.md](./met-office-marine-data-migration.md) (Option 2)
+> Reference: [met-office-marine-data-migration.md](met-office-marine-data-migration.md) (Option 2)
 
 ## 1. Goal
 
